@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Sorry Heart Universe for Sweta 🤍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #030308;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .footer-text {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        .footer-text h1 {
+            font-size: 1.6rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #ffb6c1;
+            font-family: 'Georgia', serif;
+            text-shadow: 0 0 15px rgba(255, 182, 193, 0.6);
+        }
+
+        .footer-text span {
+            font-size: 1.9rem;
+            color: #ff9bb2;
+            font-style: italic;
+        }
+
+        .instructions {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* Opening Splash Overlay */
+        .opening-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 3, 8, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            transition: opacity 0.5s ease;
+        }
+
+        .opening-content {
+            background: linear-gradient(145deg, #12121a, #1a1a26);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+        }
+
+        .opening-content h2 {
+            font-size: 1.8rem;
+            color: #ffb6c1;
+            margin-bottom: 15px;
+            font-family: 'Georgia', serif;
+        }
+
+        .opening-content p {
+            font-size: 1.1rem;
+            color: #fce4ec;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+            height: 50px;
+        }
+
+        .choice-btn {
+            background: #ffb6c1;
+            color: #05050a;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s ease;
+        }
+
+        .choice-btn:hover {
+            background: #ffa0b4;
+        }
+
+        #noBtn {
+            background: #2a2a3b;
+            color: #ffb6c1;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            position: absolute;
+            right: 50px;
+        }
+
+        #okBtn {
+            position: absolute;
+            left: 50px;
+        }
+
+        /* Modal for unique messages */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #12121a, #1a1a26);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            padding: 30px 40px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #fce4ec;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: #ffb6c1;
+            color: #05050a;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #ffa0b4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Opening Screen Overlay -->
+    <div class="opening-overlay" id="openingOverlay">
+        <div class="opening-content">
+            <h2>Hi Sweta 🤍</h2>
+            <p>I built this little universe just for you. Will you forgive me?</p>
+            <div class="btn-container" id="btnContainer">
+                <button class="choice-btn" id="okBtn" onclick="acceptApology()">Okay</button>
+                <button class="choice-btn" id="noBtn" onmouseover="moveNoButton()" ontouchstart="moveNoButton()" onclick="moveNoButton()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="instructions">Click and drag to rotate • Click any heart for a unique apology, Sweta</div>
+    <div class="footer-text">
+        <h1>For <span>Sweta</span> — Every heart holds a special sorry</h1>
+    </div>
+
+    <canvas id="canvas3d"></canvas>
+
+    <!-- Message Modal -->
+    <div class="modal" id="messageModal">
+        <div class="modal-content">
+            <p id="apologyText">Sorry message goes here...</p>
+            <button class="close-btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Opening Overlay Logic - "No" button moves away randomly
+        function moveNoButton() {
+            const noBtn = document.getElementById('noBtn');
+            const container = document.getElementById('btnContainer');
+            
+            // Random movement boundaries within container padding space
+            const randomX = (Math.random() - 0.5) * 180;
+            const randomY = (Math.random() - 0.5) * 100;
+            
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        function acceptApology() {
+            const overlay = document.getElementById('openingOverlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 500);
+        }
+
+        // 3D Universe Scene Logic
+        const canvas = document.getElementById('canvas3d');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        let isDragging = false;
+        let hasDragged = false;
+        let startX = 0, startY = 0;
+        let rotationX = 0;
+        let rotationY = 0;
+        let targetRotationX = 0;
+        let targetRotationY = 0;
+        let cameraZ = 400;
+        let targetCameraZ = 400;
+
+        window.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            hasDragged = false;
+            startX = e.clientX;
+            startY = e.clientY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const deltaX = e.clientX - startX;
+            const deltaY = e.clientY - startY;
+            if (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2) {
+                hasDragged = true;
+            }
+            targetRotationY += deltaX * 0.005;
+            targetRotationX += deltaY * 0.005;
+            startX = e.clientX;
+            startY = e.clientY;
+        });
+
+        window.addEventListener('mouseup', (e) => { 
+            isDragging = false; 
+            if (!hasDragged) {
+                checkClick(e.clientX, e.clientY);
+            }
+        });
+
+        window.addEventListener('wheel', (e) => {
+            targetCameraZ += e.deltaY * 0.5;
+            targetCameraZ = Math.max(100, Math.min(1200, targetCameraZ));
+        });
+
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                isDragging = true;
+                hasDragged = false;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            }
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging || e.touches.length !== 1) return;
+            const deltaX = e.touches[0].clientX - startX;
+            const deltaY = e.touches[0].clientY - startY;
+            if (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2) {
+                hasDragged = true;
+            }
+            targetRotationY += deltaX * 0.005;
+            targetRotationX += deltaY * 0.005;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        });
+
+        window.addEventListener('touchend', (e) => { 
+            isDragging = false;
+            if (!hasDragged && e.changedTouches.length > 0) {
+                checkClick(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            }
+        });
+
+        const uniqueMessages = [
+            "Sweta, I am deeply sorry for hurting your feelings. You mean everything to me. 🤍",
+            "Sweta, I never meant to make you sad. Please forgive my mistakes. ✨",
+            "I'm so sorry for letting you down, Sweta. I promise to be better for you. 🌹",
+            "My actions were thoughtless, Sweta, and I am truly sorry for the pain I caused. 💭",
+            "Sweta, you are so precious to me, and I hate knowing I upset you. 🌟",
+            "I'm sorry for not listening properly, Sweta. Let's make things right. 🤍",
+            "Please accept my sincere apology, Sweta. I cherish our bond too much to lose it. ✨",
+            "Sweta, I am sorry for my stubbornness. I value you way more than my pride. 🌷",
+            "I wish I could take back what I did, Sweta. I'm so sorry, please forgive me. 💫",
+            "Sweta, I'm truly sorry for being the cause of your tears. You deserve all the happiness. 🤍"
+        ];
+
+        function generateHeartPoints(totalCount) {
+            const points = [];
+            for (let i = 0; i < totalCount; i++) {
+                const t = Math.PI * 2 * Math.random();
+                const u = Math.PI * (Math.random() - 0.5);
+                
+                let x = 16 * Math.pow(Math.sin(t), 3);
+                let y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                let z = u * 10;
+
+                const scale = 12 + Math.random() * 4;
+                x *= scale;
+                y *= scale;
+                z *= scale;
+
+                x += (Math.random() - 0.5) * 15;
+                y += (Math.random() - 0.5) * 15;
+                z += (Math.random() - 0.5) * 15;
+
+                points.push({
+                    x: x,
+                    y: y,
+                    z: z,
+                    message: uniqueMessages[Math.floor(Math.random() * uniqueMessages.length)],
+                    isTextLabel: Math.random() < 0.35,
+                    color: `hsl(${330 + Math.random() * 30}, ${80 + Math.random() * 20}%, ${65 + Math.random() * 25}%)`
+                });
+            }
+            return points;
+        }
+
+        const particles = generateHeartPoints(350);
+        let projectedCache = [];
+
+        function render() {
+            ctx.clearRect(0, 0, width, height);
+
+            rotationX += (targetRotationX - rotationX) * 0.1;
+            rotationY += (targetRotationY - rotationY) * 0.1;
+            cameraZ += (targetCameraZ - cameraZ) * 0.1;
+
+            if (!isDragging) {
+                targetRotationY += 0.002;
+            }
+
+            projectedCache = particles.map(p => {
+                let x1 = p.x * Math.cos(rotationY) + p.z * Math.sin(rotationY);
+                let z1 = -p.x * Math.sin(rotationY) + p.z * Math.cos(rotationY);
+                let y1 = p.y;
+
+                let y2 = y1 * Math.cos(rotationX) - z1 * Math.sin(rotationX);
+                let z2 = y1 * Math.sin(rotationX) + z1 * Math.cos(rotationX);
+                let x2 = x1;
+
+                let fov = cameraZ;
+                let distance = fov + z2;
+                let scale = fov / Math.max(1, distance);
+
+                let xProj = width / 2 + x2 * scale;
+                let yProj = height / 2 + y2 * scale;
+
+                return {
+                    x: xProj,
+                    y: yProj,
+                    z: z2,
+                    scale: scale,
+                    message: p.message,
+                    isTextLabel: p.isTextLabel,
+                    color: p.color,
+                    alpha: Math.max(0.15, Math.min(1, (z2 + 300) / 600))
+                };
+            });
+
+            projectedCache.sort((a, b) => a.z - b.z);
+
+            projectedCache.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+
+                if (p.isTextLabel) {
+                    ctx.font = `${Math.max(9, Math.floor(13 * p.scale))}px 'Segoe UI', sans-serif`;
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = '#ffb6c1';
+                    ctx.shadowBlur = 8 * p.scale;
+                    ctx.fillText("Sorry Sweta 🤍", p.x, p.y);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, Math.max(1.5, 3 * p.scale), 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = '#ff69b4';
+                    ctx.shadowBlur = 6 * p.scale;
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            });
+
+            requestAnimationFrame(render);
+        }
+
+        render();
+
+        function checkClick(clientX, clientY) {
+            let closestParticle = null;
+            let minDistance = 30;
+
+            projectedCache.forEach(p => {
+                let dx = p.x - clientX;
+                let dy = p.y - clientY;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < minDistance) {
+                    minDistance = dist;
+                    closestParticle = p;
+                }
+            });
+
+            if (closestParticle) {
+                document.getElementById('apologyText').innerText = closestParticle.message;
+                document.getElementById('messageModal').classList.add('active');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('messageModal').classList.remove('active');
+        }
+
+        document.getElementById('messageModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('messageModal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
